@@ -69,9 +69,6 @@ public class DataService {
     public static final String DEFAULT_CATALOG_FILE = "default-disciplines.json";
     /** The installation's catalog file. */
     public static final String CATALOG_FILE = "catalog.json";
-    // The catalog's file in the first release with rankings. Deploy scripts from before
-    // that release still copy the shipped catalog to this name, so the app no longer uses it.
-    static final String EARLIER_CATALOG_FILE = "disciplines.json";
 
     /** Runs fn against the current data without saving. */
     public <T> T read(DataFunction<T> fn) throws Exception {
@@ -338,10 +335,9 @@ public class DataService {
     }
 
     /**
-     * The catalog. Without a catalog file it starts as a disciplines.json of the
-     * current format next to it (where the first release with rankings kept the
-     * catalog), else as the shipped default catalog. A catalog file of another
-     * layout is kept as &lt;name&gt;.legacy.json and replaced the same way.
+     * The catalog. Without a catalog file it starts as the shipped default
+     * catalog. A catalog file of another layout is kept as
+     * &lt;name&gt;.legacy.json and replaced the same way.
      */
     private DisciplineCatalog loadCatalogInternal() throws IOException {
         File file = new File(disciplinesFilePath);
@@ -355,16 +351,6 @@ public class DataService {
             Path legacy = Paths.get(disciplinesFilePath.replaceFirst("\\.json$", "") + ".legacy.json");
             Files.move(file.toPath(), legacy, StandardCopyOption.REPLACE_EXISTING);
             logger.warn("{} has the old layout; kept as {}, starting from the default catalog", file, legacy);
-        }
-        File earlier = Paths.get(disciplinesFilePath).resolveSibling(EARLIER_CATALOG_FILE).toFile();
-        if (!earlier.getAbsoluteFile().equals(file.getAbsoluteFile()) && earlier.exists()) {
-            JsonNode root = objectMapper.readTree(earlier);
-            if (isCatalog(root)) {
-                DisciplineCatalog catalog = objectMapper.treeToValue(root, DisciplineCatalog.class);
-                saveCatalogInternal(catalog);
-                logger.info("Created {} from {} ({} disciplines)", file, earlier, catalog.getDisciplines().size());
-                return catalog;
-            }
         }
         DisciplineCatalog catalog = defaultCatalog();
         if (catalog != null) {
@@ -383,8 +369,7 @@ public class DataService {
 
     /**
      * The shipped default catalog: default-disciplines.json next to the catalog,
-     * else the copy built into the jar (an older deploy script may not have
-     * installed the file). Null if there is neither.
+     * else the copy built into the jar. Null if there is neither.
      */
     public DisciplineCatalog defaultCatalog() throws IOException {
         JsonNode root = readShipped(defaultCatalogFilePath);

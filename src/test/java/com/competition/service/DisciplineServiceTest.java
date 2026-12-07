@@ -73,23 +73,11 @@ class DisciplineServiceTest {
     }
 
     @Test
-    void theCatalogOfTheFirstRankingsReleaseIsTakenOver() throws Exception {
-        // That release kept the catalog in disciplines.json
-        Files.writeString(tempDir.resolve("disciplines.json"), TestFiles.catalog(
-            "[{\"id\":7,\"category\":\"rifle\",\"level\":\"individual\",\"name\":\"Edited\"}]"));
-        assertEquals(List.of("Edited"), disciplineService.getAvailableDisciplines().stream().map(Discipline::getName).toList());
-        assertTrue(Files.exists(tempDir.resolve("catalog.json")));
-    }
-
-    @Test
-    void anOldLayoutDisciplinesJsonIsIgnoredAndTheJarsDefaultsApply() throws Exception {
-        // Deploy scripts from before the rankings release copy the old catalog there; nothing shipped next to the app
-        Files.writeString(tempDir.resolve("disciplines.json"), "[{\"id\":74,\"event\":\"38_Remington_O\"}]");
+    void withoutAShippedCatalogTheJarsDefaultsApply() throws Exception {
         Files.delete(tempDir.resolve(DataService.DEFAULT_CATALOG_FILE));
         List<Discipline> disciplines = disciplineService.getAvailableDisciplines();
         assertTrue(disciplines.size() > 50, "the default catalog built into the jar");
         assertEquals("TNZO", disciplineService.getAvailableDisciplineById(54).getShortName());
-        assertTrue(Files.exists(tempDir.resolve("disciplines.json")), "left alone");
     }
 
     @Test

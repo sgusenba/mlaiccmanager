@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The installation's discipline catalog (disciplines.json), the same for
+ * The installation's discipline catalog (catalog.json), the same for
  * every meet. Also the format of a disciplines export.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)

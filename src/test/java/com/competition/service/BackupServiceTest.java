@@ -130,14 +130,6 @@ class BackupServiceTest {
     }
 
     @Test
-    void aBackupOfTheFirstRankingsReleaseRestoresItsCatalog() throws Exception {
-        // That release kept the catalog in disciplines.json
-        backupService.restore(new ByteArrayInputStream(zip(Map.of("data.json", DATA, "disciplines.json", OTHER_CATALOG))));
-        assertEquals(OTHER_CATALOG, read("catalog.json"));
-        assertFalse(Files.exists(tempDir.resolve("disciplines.json")));
-    }
-
-    @Test
     void filesInsideAFolderAreFoundByName() throws Exception {
         String other = "{\"competitors\":[],\"results\":[]}";
         backupService.restore(new ByteArrayInputStream(zip(Map.of("my-backup/data.json", other, "notes.txt", "hello"))));

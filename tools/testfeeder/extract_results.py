@@ -48,7 +48,7 @@ def team(category, type_, event, size=3):
             "event": event, "team_size": size}
 
 
-# PDF list title -> discipline in the app's catalog (disciplines.json). The
+# PDF list title -> discipline in the app's catalog (catalog.json). The
 # feeder finds a discipline by category, level, type and event (without the
 # catalog's MLAIC number and type suffix, so "Kuchenreuter" finds
 # "6_Kuchenreuter_O") and creates the ones the catalog lacks (junior lists).
