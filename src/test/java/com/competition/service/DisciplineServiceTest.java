@@ -66,10 +66,11 @@ class DisciplineServiceTest {
     }
 
     @Test
-    void aCatalogOfTheOldLayoutIsKeptAsideAndReplacedByTheShippedOne() throws Exception {
-        Files.writeString(tempDir.resolve("catalog.json"), "[{\"id\":74,\"event\":\"38_Remington_O\",\"aggregate_of\":[\"Colt\"]}]");
-        assertEquals(5, disciplineService.getAvailableDisciplines().size());
-        assertTrue(Files.exists(tempDir.resolve("catalog.legacy.json")));
+    void aCatalogFileThatIsNotACatalogIsAnErrorAndLeftAlone() throws Exception {
+        String notACatalog = "[{\"id\":74,\"event\":\"38_Remington_O\",\"aggregate_of\":[\"Colt\"]}]";
+        Files.writeString(tempDir.resolve("catalog.json"), notACatalog);
+        assertThrows(java.io.IOException.class, () -> disciplineService.getAvailableDisciplines());
+        assertEquals(notACatalog, Files.readString(tempDir.resolve("catalog.json")));
     }
 
     @Test

@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -336,8 +335,8 @@ public class DataService {
 
     /**
      * The catalog. Without a catalog file it starts as the shipped default
-     * catalog. A catalog file of another layout is kept as
-     * &lt;name&gt;.legacy.json and replaced the same way.
+     * catalog. A catalog file that is not a discipline catalog is an error and
+     * is left alone.
      */
     private DisciplineCatalog loadCatalogInternal() throws IOException {
         File file = new File(disciplinesFilePath);
@@ -348,9 +347,7 @@ public class DataService {
                 catalog.raiseNextId();
                 return catalog;
             }
-            Path legacy = Paths.get(disciplinesFilePath.replaceFirst("\\.json$", "") + ".legacy.json");
-            Files.move(file.toPath(), legacy, StandardCopyOption.REPLACE_EXISTING);
-            logger.warn("{} has the old layout; kept as {}, starting from the default catalog", file, legacy);
+            throw new IOException(file + " is not a discipline catalog; repair it or restore a backup");
         }
         DisciplineCatalog catalog = defaultCatalog();
         if (catalog != null) {
