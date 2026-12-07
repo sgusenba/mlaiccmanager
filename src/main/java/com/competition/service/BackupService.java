@@ -52,7 +52,6 @@ public class BackupService {
     static final String REQUIRED_FILE = "data.json";
     /** The discipline catalog, kept if a backup lacks it. */
     static final String CATALOG_FILE = DataService.CATALOG_FILE;
-    static final String EARLIER_CATALOG_FILE = DataService.EARLIER_CATALOG_FILE;
     static final String MANIFEST = "backup-info.json";
     static final String SAFETY_COPY_DIR = "backups";
     static final int FORMAT = 1;
@@ -203,14 +202,6 @@ public class BackupService {
                     continue;
                 }
                 String name = entry.getName().substring(entry.getName().replace('\\', '/').lastIndexOf('/') + 1);
-                if (name.equals(EARLIER_CATALOG_FILE)) {
-                    // A backup of the first release with rankings keeps the catalog under its earlier name
-                    byte[] content = readLimited(zip, name);
-                    if (!files.containsKey(CATALOG_FILE) && DataService.isCatalog(readJsonOrNull(content))) {
-                        files.put(CATALOG_FILE, content);
-                    }
-                    continue;
-                }
                 if (!FILES.contains(name)) {
                     continue;
                 }
@@ -244,14 +235,6 @@ public class BackupService {
             throw new IllegalArgumentException(Messages.get("backup.missingData", REQUIRED_FILE));
         }
         return files;
-    }
-
-    private static JsonNode readJsonOrNull(byte[] content) {
-        try {
-            return objectMapper.readTree(content);
-        } catch (IOException e) {
-            return null;
-        }
     }
 
     private static byte[] readLimited(InputStream in, String name) throws IOException {

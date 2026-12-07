@@ -26,7 +26,7 @@ teams.json
 # This installation's discipline catalog (started from default-disciplines.json), kept on deploys
 catalog.json
 catalog.legacy.json
-# Where older versions kept the catalog; older deploy scripts still copy it, the app ignores it
+# Where older versions kept the catalog; the app ignores it
 disciplines.json
 disciplines.legacy.json
 # This meet's rankings

@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * A discipline of the installation's catalog (disciplines.json): something
+ * A discipline of the installation's catalog (catalog.json): something
  * that is shot, so competitors start in it and get a lane (individual), or
  * that teams are entered for (team). Disciplines are the same at every meet;
  * what is ranked, and how, is a meet's rankings (see RankingDefinition).

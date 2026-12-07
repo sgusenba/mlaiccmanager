@@ -57,7 +57,7 @@ public class TeamService {
         T apply(Map<String, Object> teams) throws Exception;
     }
 
-    /** Competitors, their starts, results by start id and the discipline catalog, read from data.json/disciplines.json. */
+    /** Competitors, their starts, results by start id and the discipline catalog, read from data.json/catalog.json. */
     private record Registry(Map<Integer, Map<String, Object>> competitors,
                             Map<String, Map<String, Object>> starts,
                             Map<String, Map<String, Object>> resultsByStart,

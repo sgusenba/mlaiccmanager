@@ -39,7 +39,7 @@ import java.util.function.Predicate;
  * start (e.g. "1-52-1"), which is only referenced by id and stays in data.json.
  *
  * <p>A range (25m/50m/100m) is the lane block a relay is divided into; the
- * MLAIC disciplines of data.json/disciplines.json can be mapped to a range so
+ * MLAIC disciplines of data.json/catalog.json can be mapped to a range so
  * that only the starts belonging there are offered for a lane.
  */
 public class RelayService {
@@ -62,7 +62,7 @@ public class RelayService {
         T apply(Map<String, Object> relays) throws Exception;
     }
 
-    /** Competitors, their registered starts and the discipline metadata, read from data.json/disciplines.json. */
+    /** Competitors, their registered starts and the discipline metadata, read from data.json/catalog.json. */
     private record Registry(Map<Integer, Map<String, Object>> competitors,
                             Map<String, Map<String, Object>> starts,
                             Map<Integer, String> disciplineNames,
@@ -1067,7 +1067,7 @@ public class RelayService {
         return (Map<String, Object>) relays.get("next_ids");
     }
 
-    /** Competitors, their starts and discipline metadata, all read from data.json/disciplines.json. */
+    /** Competitors, their starts and discipline metadata, all read from data.json/catalog.json. */
     private Registry registry() throws Exception {
         Map<Integer, String> disciplineNames = new LinkedHashMap<>();
         Map<Integer, String> disciplineLevels = new LinkedHashMap<>();
