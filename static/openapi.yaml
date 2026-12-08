@@ -28,6 +28,8 @@ tags:
     description: Backs the `/meet` page; the meet's name, venue, host and dates live in `meet.json`.
   - name: Backup
     description: Backs the `/backup` page; the zip holds `data.json`, `rankings.json`, `teams.json`, `relays.json`, `meet.json` and the discipline catalog (`catalog.json`).
+  - name: Meet transfer
+    description: Move one meet to another PC as a single file
   - name: Danger zone
     description: Backs the `/danger` page; clears one kind of data at a time, saving a safety copy first.
   - name: Build info
@@ -1465,6 +1467,81 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /meet-transfer/export:
+    get:
+      tags: [Meet transfer]
+      summary: Export the meet as one file for another PC
+      description: |
+        Format `mlaic-meet` version 1: the meet's files (meet, rankings, data with
+        all results, teams, relays) and the catalog disciplines the meet uses.
+      operationId: exportMeet
+      responses:
+        "200":
+          description: The meet file, named `wettkampf-<meet>-<date>-<time>.mlaicmeet.json`
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { type: object }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /meet-transfer/preview:
+    post:
+      tags: [Meet transfer]
+      summary: Show what importing a meet file would do, without changing anything
+      operationId: previewMeetImport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: What the file contains and what it would change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeetTransferPreview" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /meet-transfer/import:
+    post:
+      tags: [Meet transfer]
+      summary: Replace this PC's meet with a meet file's
+      description: |
+        Replaces the meet files and takes over the meet's disciplines into the
+        catalog (added, or updated if the same id has the same level and category).
+        The current data is saved to `backups/pre-meet-import-<date>-<time>.zip` first.
+        Refused with `409` if the file was exported by another build, if a discipline
+        id has another level or category here, or if this PC holds a meet and
+        `replace_existing` is not `true`. Nothing changes then.
+      operationId: importMeet
+      parameters:
+        - name: replace_existing
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Imported; the preview plus the safety copy
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/MeetTransferPreview"
+                  - type: object
+                    properties:
+                      safety_copy: { type: string, nullable: true }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
   /backup/external:
     get:
       tags: [Backup]
@@ -1604,7 +1681,7 @@ paths:
                   cleared:
                     type: object
                     additionalProperties: { type: integer }
-                    description: How many records of each kind were cleared, e.g. `{"starts": 12, "results": 8}`
+                    description: 'How many records of each kind were cleared, e.g. `{"starts": 12, "results": 8}`'
                   safety_copy:
                     type: string
                     nullable: true
@@ -1678,6 +1755,39 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
+    MeetTransferPreview:
+      type: object
+      properties:
+        package:
+          type: object
+          description: meet_name, date_from, date_to, competitors, starts, results, teams, created_at, app_version
+        this_pc:
+          type: object
+          description: app_version, meet_name, competitors, results, teams, empty
+        catalog:
+          type: object
+          properties:
+            added: { type: array, items: { type: object } }
+            reactivated: { type: array, items: { type: object } }
+            changed:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  discipline: { type: string }
+                  field: { type: string }
+                  from: {}
+                  to: {}
+            max_disciplines:
+              type: object
+              properties:
+                from: { type: integer }
+                to: { type: integer }
+        warnings: { type: array, items: { type: string } }
+        problems: { type: array, items: { type: string } }
+        can_import: { type: boolean }
+        needs_replace: { type: boolean }
     Error:
       type: object
       properties:

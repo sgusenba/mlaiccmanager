@@ -18,6 +18,7 @@ A Java backend for managing historical firearms shooting competitions (MLAIC eve
 - **Relay management** — separate page at `/rmgmt` for planning meet days, relays (Durchgänge) and which registered start shoots on which lane of the 25m/50m/100m ranges; above each range a discipline filter narrows the starts offered for its lanes; an optional auto mode (off until switched on) fills all unlocked days at the click of a button, keeping a discipline in consecutive relays and the disciplines in the meet's ranking order
 - **Meet details and printouts** — separate page at `/meet` for the meet's name, venue, host and dates, and whether the rankings list the club and the country (e.g. no country at a club's meet, no club at a championship of nations), which prints or exports as a Word document a start card (one A4 page per starter with their relays and lanes, the rankings each of their disciplines counts in, and their teams with their team rankings) and a race bib (A4 landscape) per starter, exports all lane assignments as a CSV file, and prints or exports as a Word document the target labels (one per lane assignment, or a left and a right one, tiled on A4 in an adjustable size, default 105 x 48 mm, with the start ID as a 10 x 10 mm QR code; all of them or one meet day's); the ranking can be printed or exported with a cover page and a statistics page (starters and starts per country and discipline)
 - **Backup & restore** — separate page at `/backup` to download all data as one zip file and to restore it from one
+- **Transfer a meet to another PC** — on the same page, export the meet as one file and import it on the PC at the range, which keeps its own disciplines and settings
 - **Danger Zone** — separate page at `/danger` to clear results, lane assignments, starts, competitors, teams, meet days and relays, the meet details or the rankings, or to reset the discipline catalog; locked until its master switch is on, and each button needs its own switch as well
 - **JSON file storage** — simple file-based storage, no database required
 
@@ -87,7 +88,7 @@ A new entry is one line in `GROUPS` in `appNav.js`; a page takes part by putting
 - **`/rmgmt`** (`static/rmgmt/`) — relay management page
 - **`/tmgmt`** (`static/tmgmt/`) — team management page
 - **`/meet`** (`static/meet/`) — meet details, start cards, race bibs (printed or as Word documents, `static/meet/wordExport.js`) the lane assignments CSV (`static/meet/laneExport.js`) and the target labels (`static/meet/labelExport.js`, QR codes by `static/js/qrCode.js`); the meet details and dates for all printouts come from `static/js/meet.js`; Word and Excel files are written in the browser without any library by `static/js/officeFiles.js`, so the export also works offline
-- **`/backup`** (`static/backup/`) — backup download and restore
+- **`/backup`** (`static/backup/`) — backup download and restore, meet transfer to another PC
 - **`/danger`** (`static/danger/`) — the Danger Zone: clears one kind of data at a time
 
 Each page talks to the backend directly via `fetch` calls to the `/api` endpoints described below.
@@ -117,6 +118,17 @@ The whole application is translated; English and German are shipped. The languag
 The **Backup & Restore** page (`/backup`) downloads `data.json`, `rankings.json`, `teams.json`, `relays.json`, `meet.json` and the discipline catalog (`catalog.json`) as one zip file (`mlaiccmanager-backup-<date>-<time>.zip`, plus a `backup-info.json` with the time it was taken). The zip contains the competitors' personal data, so keep it safe.
 
 Restoring a backup replaces all these files; a file the backup does not contain is removed, so the app is exactly in the state the backup was taken in. The one exception is `catalog.json`: a backup without it keeps the current catalog. Before that, the current files are saved to `backups/pre-restore-<date>-<time>.zip` next to `data.json`, so a restore can be undone by restoring that file. An upload that is not a zip, has no `data.json` or holds a file that is not a JSON object (or, for `catalog.json`, a discipline catalog of the current format) is rejected and changes nothing. Backup and restore hold every file's lock, so they never see or leave a half-saved state. The page does not refresh other open pages: reload them after a restore.
+
+### Transferring a meet to another PC
+
+A meet is often set up on one PC and run on another at the range. The **Transfer Meet to Another PC** section of the Backup & Restore page moves it as one file (`wettkampf-<meet>-<date>-<time>.mlaicmeet.json`, format `mlaic-meet` version 1):
+
+- **Export** writes the meet's files (`meet.json`, `rankings.json`, `data.json` with all results, `teams.json`, `relays.json`) and the catalog disciplines the meet uses into one JSON file. "Uses" means: the start keys, the team disciplines of the teams, the disciplines of the rankings, and the individual disciplines a used team discipline counts (`team_of`). Settings, backups and logs are never part of it. The file contains personal data: delete it from the stick after the import.
+- **Import** first shows what the file contains and what it changes, without changing anything. The import then replaces the five meet files and takes over the meet's disciplines into this PC's catalog. Disciplines the meet does not use stay as they are.
+- **Disciplines are matched by id**, because every meet file refers to disciplines by id. An id this PC lacks is added. An id with the same level and category takes the file's values (name, short name, type, range, team size, counted disciplines); each changed field is shown as a warning, and an archived discipline is made active again. An id with another level or category means the two catalogs use the id for different disciplines, and the import is refused. `max_disciplines` is raised if a team discipline of the file counts more, never lowered.
+- **Same app version:** the import is refused if the file was exported by another build (`GET /api/build-info`). Update the older PC so both run the same release, then export again. If a build time is unknown (a run from the IDE), this is only a warning.
+- **Safety:** if this PC holds a meet (competitors, results, teams or a meet name), the import needs an explicit "replace" tick. Before anything is replaced, all data files are saved to `backups/pre-meet-import-<date>-<time>.zip`, which can be restored like any backup. A file that is not a meet file, is of a newer format version, lacks `data`, has a section of the wrong shape, refers to a discipline it does not carry, or cannot be loaded by the app is rejected and changes nothing (the import loads it in a temporary folder first).
+- **Way back:** after the meet, export on the range PC and import on the first PC the same way; the results come with it.
 
 ### Automatic external backup
 
@@ -289,6 +301,11 @@ The **Barcode (EAN-13)** column holds the start ID as a 13-digit EAN code for la
 ### Backup (`/api/backup`)
 - `GET /api/backup` — all runtime data as a zip file (`Content-Disposition: attachment`)
 - `POST /api/backup/restore` — restore from a backup; the request body is the zip file itself (e.g. `Content-Type: application/zip`). Returns `{"restored_files": [...], "safety_copy": "backups/pre-restore-….zip"}`; `400` with the reason if the file is not a valid backup
+
+### Meet transfer (`/api/meet-transfer`)
+- `GET /api/meet-transfer/export` — the meet as a `mlaic-meet` file (`Content-Disposition: attachment`)
+- `POST /api/meet-transfer/preview` — the request body is the file. Changes nothing. Returns `package` (meet name, dates, counts, `created_at`, `app_version`), `this_pc` (`app_version`, current meet name and counts, `empty`), `catalog` (`added`, `reactivated`, `changed` as `{id, discipline, field, from, to}`, and `max_disciplines` `{from, to}` if raised), `warnings`, `problems`, `can_import` and `needs_replace`. `400` if the file is not a usable meet file
+- `POST /api/meet-transfer/import?replace_existing=true|false` — the request body is the file. Returns the preview plus `safety_copy`. `409` (with the preview as `current`) if there are problems (discipline conflict, other app version) or if this PC holds a meet and `replace_existing` is not `true`; `400` as for the preview
 
 ### External backup (`/api/backup/external`)
 - `GET` — the settings (the token is never returned, only `token_set`) and the status: `last_success`, `last_backup_name`, `last_backup_size`, `last_error`, `last_error_at`, `pending`
