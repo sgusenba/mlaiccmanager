@@ -30,6 +30,8 @@ public class ApplicationBinder extends AbstractBinder {
         ExternalBackupService externalBackupService = new ExternalBackupService(backupService, settingsService,
                                                                                 Paths.get(basePath));
         externalBackupService.start();
+        MeetTransferService meetTransferService = new MeetTransferService(Paths.get(basePath), dataService,
+                                                                          backupService, BuildInfo.timestamp());
         DangerZoneService dangerZoneService = new DangerZoneService(dataService, teamService, relayService,
                                                                     meetService, backupService);
 
@@ -48,5 +50,6 @@ public class ApplicationBinder extends AbstractBinder {
         bind(dangerZoneService).to(DangerZoneService.class);
         bind(settingsService).to(SettingsService.class);
         bind(externalBackupService).to(ExternalBackupService.class);
+        bind(meetTransferService).to(MeetTransferService.class);
     }
 }

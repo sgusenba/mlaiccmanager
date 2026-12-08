@@ -56,6 +56,40 @@
                 </form>
             </div>
 
+            <!-- Transfer the meet to another PC -->
+            <div class="bg-white rounded-lg shadow-md p-6 lg:col-span-2" id="transfer">
+                <h3 class="text-lg font-semibold mb-2" data-i18n="transfer.title">Transfer Meet to Another PC</h3>
+                <p class="text-sm text-gray-600 mb-4" data-i18n="transfer.intro">
+                    Moves this meet (competitors, starts, results, rankings, teams, relays and lanes, meet details)
+                    to another PC as one file, together with the disciplines it uses. Unlike a backup, the other
+                    PC keeps its own disciplines and settings. Both PCs must run the same app version.
+                </p>
+                <p class="text-sm text-gray-500 mb-4" data-i18n="transfer.personalData">
+                    The file contains personal data of the competitors. Delete it from the USB stick once it has been imported.
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-2" data-i18n="transfer.exportTitle">Export from this PC</h4>
+                        <p class="text-sm text-gray-600 mb-3" data-i18n="transfer.exportIntro">
+                            Saves the meet as a .mlaicmeet.json file, e.g. onto a USB stick.
+                        </p>
+                        <button type="button" id="transfer-export-btn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50" data-i18n="transfer.export">
+                            Export Meet
+                        </button>
+                        <p id="transfer-export-result" class="text-sm text-gray-600 mt-2 hidden"></p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-2" data-i18n="transfer.importTitle">Import onto this PC</h4>
+                        <p class="text-sm text-gray-600 mb-3" data-i18n="transfer.importIntro">
+                            Choose a meet file. You see what it contains and what changes before anything is imported.
+                        </p>
+                        <input type="file" id="transfer-file" accept=".json,application/json"
+                               class="block w-full text-sm text-gray-700 file:mr-3 file:px-4 file:py-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:text-gray-700 hover:file:bg-gray-50">
+                    </div>
+                </div>
+                <div id="transfer-preview" class="hidden mt-6 border-t border-gray-200 pt-4 text-sm"></div>
+            </div>
+
             <!-- Automatic external backup -->
             <div class="bg-white rounded-lg shadow-md p-6 lg:col-span-2">
                 <h3 class="text-lg font-semibold mb-2" data-i18n="backup.ext.title">Automatic External Backup</h3>
@@ -105,5 +139,6 @@
 
     <script type="module" src="../js/appNav.js"></script>
     <script type="module" src="backup.js"></script>
+    <script type="module" src="transfer.js"></script>
 </body>
 </html>

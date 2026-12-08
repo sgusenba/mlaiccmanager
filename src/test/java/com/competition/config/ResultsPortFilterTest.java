@@ -42,6 +42,8 @@ class ResultsPortFilterTest {
         assertFalse(ResultsPortFilter.isAllowed("PUT", "/api/results/12"));
         assertFalse(ResultsPortFilter.isAllowed("POST", "/api/active-disciplines"));
         assertFalse(ResultsPortFilter.isAllowed("GET", "/api/backup"));
+        assertFalse(ResultsPortFilter.isAllowed("GET", "/api/meet-transfer/export"));
+        assertFalse(ResultsPortFilter.isAllowed("POST", "/api/meet-transfer/import"));
         assertFalse(ResultsPortFilter.isAllowed("POST", "/api/danger/results"));
         assertFalse(ResultsPortFilter.isAllowed("DELETE", "/api/results"));
     }

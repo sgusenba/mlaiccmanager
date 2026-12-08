@@ -353,7 +353,7 @@ public class DisciplineService {
         }
     }
 
-    private static void normalize(Discipline d) {
+    static void normalize(Discipline d) {
         if (d.getShortName() != null && d.getShortName().isBlank()) {
             d.setShortName(null);
         }
