@@ -361,6 +361,8 @@ journalctl -u mlaiccmanager-deploy.service -f  # watch a deploy run
 journalctl -u mlaiccmanager -f                 # app logs
 ```
 
+The release bundle must keep working with deploy scripts that are already installed, because a script only updates itself at the end of a successful deploy. Older scripts copy `disciplines.json` after `static/` and stop without it, which leaves new static files next to the old jar. So the bundle still carries a `disciplines.json` copy of the default catalog, although the app does not read it. If the page and the backend disagree, compare `GET /api/build-info` with the latest release and run `journalctl -u mlaiccmanager-deploy.service`.
+
 ### Windows (portable)
 
 Every release also includes a self-contained Windows zip with Java bundled. Nothing needs to be installed and no admin rights are needed:
