@@ -10,7 +10,7 @@
 # are strictly required — review the defaults below before running.
 #
 #   CTID        Container ID                        (default: next free ID)
-#   HOSTNAME    Container hostname                   (default: mlaiccmanager)
+#   CT_HOSTNAME Container hostname                   (default: mlaiccmanager)
 #   TEMPLATE    Template volume id; auto-downloaded  (default: debian-12-standard, latest)
 #   STORAGE     Storage for the rootfs                (default: local-lvm)
 #   TEMPLATE_STORAGE  Storage holding templates        (default: local)
@@ -61,7 +61,7 @@ if [ -f "$SCRIPT_DIR/pct.env" ]; then
   source "$SCRIPT_DIR/pct.env"
 fi
 
-HOSTNAME="${HOSTNAME:-mlaiccmanager}"
+CT_HOSTNAME="${CT_HOSTNAME:-mlaiccmanager}"
 STORAGE="${STORAGE:-local-lvm}"
 TEMPLATE_STORAGE="${TEMPLATE_STORAGE:-local}"
 DISK_GB="${DISK_GB:-8}"
@@ -106,7 +106,7 @@ if [ -z "${TEMPLATE:-}" ]; then
   fi
 fi
 
-echo "==> Creating CT $CTID ($HOSTNAME) from $TEMPLATE"
+echo "==> Creating CT $CTID ($CT_HOSTNAME) from $TEMPLATE"
 
 NET0="name=eth0,bridge=$BRIDGE"
 if [ "$IP_CONFIG" = "dhcp" ]; then
@@ -119,7 +119,7 @@ else
 fi
 
 pct create "$CTID" "$TEMPLATE" \
-  --hostname "$HOSTNAME" \
+  --hostname "$CT_HOSTNAME" \
   --cores "$CORES" \
   --memory "$MEMORY_MB" \
   --swap "$SWAP_MB" \
@@ -140,7 +140,7 @@ fi
 
 cat <<EOF
 
-==> Done. CT $CTID ($HOSTNAME) created.
+==> Done. CT $CTID ($CT_HOSTNAME) created.
 
 Root SSH login is key-only (no password set), using:
   $SSH_PUBKEY_FILE
@@ -150,6 +150,6 @@ Next steps (from the machine holding the matching private key):
   2. ssh root@<container-ip> 'bash /tmp/deploy/setup.sh'
 
 setup.sh clones the repo, builds it, and starts the app — no further
-manual deploy step needed. It also installs a timer that re-checks
-GitHub every 5 minutes and redeploys automatically.
+manual deploy step needed. It also installs a timer that checks
+GitHub once after each boot and redeploys if there is a new build.
 EOF
