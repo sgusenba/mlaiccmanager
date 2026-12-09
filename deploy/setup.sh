@@ -14,10 +14,9 @@
 # Or run directly on the target if you've cloned the repo there:
 #   sudo deploy/setup.sh
 #
-# After this, the container looks after itself: mlaiccmanager-deploy.timer
-# checks GitHub every 5 minutes (see deploy/mlaiccmanager-deploy.timer)
-# and redeploys whenever a new build is published. To deploy immediately
-# after a push instead of waiting for the timer:
+# After this, mlaiccmanager-deploy.timer checks GitHub once after every
+# boot (see deploy/mlaiccmanager-deploy.timer) and redeploys if a new
+# build is published. To deploy a new build without restarting:
 #   ssh root@<container-ip> systemctl start mlaiccmanager-deploy.service
 #
 # Installs the systemd units under the fixed names mlaiccmanager.service /
@@ -117,8 +116,8 @@ cat <<EOF
 
 $DEPLOY_SVC is running, downloaded from:
   $RELEASE_URL
-$DEPLOY_SVC-deploy.timer will re-check every 5 minutes and redeploy
-automatically whenever GitHub Actions publishes a new build.
+$DEPLOY_SVC-deploy.timer checks GitHub once after each boot and
+redeploys if GitHub Actions has published a new build.
 
 Useful commands on the container:
   systemctl status $DEPLOY_SVC
