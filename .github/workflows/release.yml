@@ -36,6 +36,11 @@ jobs:
           echo "{\"buildTime\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > dist-bundle/static/build-info.json
           cp default-disciplines.json dist-bundle/default-disciplines.json
           cp default-rankings.json dist-bundle/default-rankings.json
+          # Do not remove: deploy scripts installed before the rankings release (download-deploy.sh
+          # up to c16aa36, update.ps1 up to e1e2750) copy disciplines.json after static/ and abort
+          # without it, before the jar is replaced and before they update themselves. The app
+          # does not read this file (its catalog is catalog.json).
+          cp default-disciplines.json dist-bundle/disciplines.json
           # The scripts update themselves from the bundle
           cp deploy/download-deploy.sh deploy/windows/update.ps1 deploy/windows/start.ps1 deploy/windows/start.bat dist-bundle/
           tar -czf mlaiccmanager-dist.tar.gz -C dist-bundle .
